@@ -4,12 +4,6 @@ import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs"
 
-interface GitHubProfile {
-    login?: string;
-    name?: string;
-    avatar_url?: string;
-}
-
 export const authOptions: NextAuthOptions = {
     providers: [
         GithubProvider({
@@ -55,40 +49,58 @@ export const authOptions: NextAuthOptions = {
             // 如果是 GitHub 登录，保存用户到数据库
             if (account?.provider === "github") {
                 try {
-                    const githubProfile = profile as GitHubProfile | undefined;
+                    // GitHub App 已授权访问邮箱，email 肯定返回
+                    const userEmail = user.email || (profile as { email?: string })?.email;
+                    
+                    if (!userEmail) {
+                        console.error("GitHub login failed: email is missing");
+                        return false;
+                    }
+                    
+                    // 获取用户信息
+                    const githubProfile = profile as {
+                        login?: string;
+                        name?: string | null;
+                        avatar_url?: string;
+                    };
+                    
+                    const userName = user.name || githubProfile?.name || githubProfile?.login || "GitHub User";
+                    const userImage = user.image || githubProfile?.avatar_url;
+                    
+                    // 查找或创建用户
                     const existingUser = await prisma.user.findUnique({
-                        where: { email: user.email || "" }
-                    })
+                        where: { email: userEmail }
+                    });
 
                     if (!existingUser) {
                         // 创建新用户
                         await prisma.user.create({
                             data: {
-                                email: user.email || "",
-                                name: user.name || githubProfile?.name || githubProfile?.login,
-                                image: user.image || githubProfile?.avatar_url,
+                                email: userEmail,
+                                name: userName,
+                                image: userImage,
                                 provider: "github",
                             }
-                        })
+                        });
                     } else {
                         // 更新现有用户信息
                         await prisma.user.update({
-                            where: { email: user.email || "" },
+                            where: { email: userEmail },
                             data: {
-                                name: user.name || githubProfile?.name || githubProfile?.login || existingUser.name,
-                                image: user.image || githubProfile?.avatar_url || existingUser.image,
+                                name: userName || existingUser.name,
+                                image: userImage || existingUser.image,
                                 provider: "github",
                             }
-                        })
+                        });
                     }
                 } catch (error) {
-                    console.error("Error saving GitHub user:", error)
-                    return false
+                    console.error("Error saving GitHub user:", error);
+                    return false;
                 }
             }
-            return true
+            return true;
         },
-        async session({ session, token }) {
+        async session({ session }) {
             if (session.user?.email) {
                 const dbUser = await prisma.user.findUnique({
                     where: { email: session.user.email }
