@@ -2,46 +2,45 @@
 
 import { SessionProvider, signIn, signOut, useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
-import { Loader2, LogOut } from "lucide-react";
-import React from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, LogOut, Github } from "lucide-react";
+import React, { useState } from "react";
 
-export default function AuthPage() {
+export default function AuthTestPage() {
   return (
     <SessionProvider>
-      <AuthCard />
+      <AuthTestCard />
     </SessionProvider>
   );
 }
 
-function AuthCard() {
+function AuthTestCard() {
   const { data: session, status } = useSession();
   const isLoading = status === "loading";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-4 transition-colors duration-300">
-      <div className="w-full max-w-md bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-800">
-        {/* Header */}
-        <div className="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-8 text-center">
-          <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">
-            {session ? "Welcome Back" : "Auth Demo"}
-          </h1>
-          <p className="text-indigo-100 text-sm font-medium">
-            {session ? "You are successfully logged in" : "NextAuth.js Authentication"}
-          </p>
-        </div>
-
-        {/* Content */}
-        <div className="p-8">
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-8 space-y-4">
-              <Loader2 className="h-10 w-10 text-indigo-500 animate-spin" />
-              <p className="text-gray-500 text-sm">Loading session...</p>
-            </div>
-          ) : session ? (
-            <div className="flex flex-col items-center space-y-6">
-              <div className="relative">
-                <div className="h-24 w-24 rounded-full p-1 bg-gradient-to-tr from-indigo-500 to-pink-500">
-                  <div className="h-full w-full rounded-full overflow-hidden bg-white relative">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-4">
+      <div className="w-full max-w-md">
+        {isLoading ? (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Loader2 className="h-10 w-10 text-primary animate-spin mb-4" />
+              <p className="text-muted-foreground text-sm">加载会话中...</p>
+            </CardContent>
+          </Card>
+        ) : session ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>欢迎回来</CardTitle>
+              <CardDescription>您已成功登录</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex flex-col items-center space-y-4">
+                <div className="relative">
+                  <div className="h-20 w-20 rounded-full overflow-hidden bg-linear-to-tr from-primary to-secondary">
                     {session.user?.image ? (
                       <img
                         src={session.user.image}
@@ -49,66 +48,261 @@ function AuthCard() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="h-full w-full flex items-center justify-center bg-gray-100 text-2xl font-bold text-gray-400">
+                      <div className="h-full w-full flex items-center justify-center bg-muted text-2xl font-bold text-muted-foreground">
                         {session.user?.name?.[0] || "U"}
                       </div>
                     )}
                   </div>
+                  <div className="absolute bottom-0 right-0 h-5 w-5 bg-green-500 border-4 border-background rounded-full"></div>
                 </div>
-                <div className="absolute bottom-0 right-0 h-6 w-6 bg-green-500 border-4 border-white dark:border-gray-900 rounded-full"></div>
+
+                <div className="text-center space-y-1 w-full">
+                  <h2 className="text-xl font-bold">
+                    {session.user?.name || "用户"}
+                  </h2>
+                  <p className="text-muted-foreground text-sm">
+                    {session.user?.email}
+                  </p>
+                  {session.user?.id && (
+                    <p className="text-xs text-muted-foreground mt-2">
+                      ID: {session.user.id}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="text-center space-y-1">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                  {session.user?.name || "User"}
-                </h2>
-                <p className="text-gray-500 dark:text-gray-400 text-sm">
-                  {session.user?.email}
-                </p>
-              </div>
+              <Button
+                onClick={() => signOut()}
+                variant="outline"
+                className="w-full"
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                退出登录
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>NextAuth 测试页面</CardTitle>
+              <CardDescription>
+                测试 GitHub 登录和账号密码登录注册
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Tabs defaultValue="login" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="login">登录</TabsTrigger>
+                  <TabsTrigger value="register">注册</TabsTrigger>
+                </TabsList>
+                <TabsContent value="login" className="space-y-4 mt-4">
+                  <LoginForm />
+                </TabsContent>
+                <TabsContent value="register" className="space-y-4 mt-4">
+                  <RegisterForm />
+                </TabsContent>
+              </Tabs>
 
-              <div className="w-full pt-4">
-                <Button
-                  onClick={() => signOut()}
-                  variant="outline"
-                  className="w-full h-11 border-gray-200 dark:border-gray-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-900/20 dark:hover:text-red-400 dark:hover:border-red-900/50 transition-all duration-200"
-                >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign Out
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <div className="text-center space-y-2">
-                <p className="text-gray-600 dark:text-gray-400">
-                  Sign in to access the demo dashboard and view your profile.
-                </p>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">
+                    或
+                  </span>
+                </div>
               </div>
 
               <Button
                 onClick={() => signIn("github")}
-                className="w-full h-12 bg-[#24292F] hover:bg-[#24292F]/90 text-white font-medium text-base shadow-lg hover:shadow-xl transition-all duration-200"
+                variant="outline"
+                className="w-full"
               >
-                <GithubIcon className="mr-2 h-5 w-5" />
-                Continue with GitHub
+                <Github className="mr-2 h-4 w-4" />
+                使用 GitHub 登录
               </Button>
-
-              <p className="text-xs text-center text-gray-400 mt-6">
-                By clicking continue, you agree to our Terms of Service and Privacy Policy.
-              </p>
-            </div>
-          )}
-        </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
 }
 
-function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
+function LoginForm() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setError("邮箱或密码错误");
+      }
+    } catch (err) {
+      setError("登录失败，请重试");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-    </svg>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {error && (
+        <div className="p-3 text-sm text-destructive bg-destructive/10 rounded-md border border-destructive/20">
+          {error}
+        </div>
+      )}
+      <div className="space-y-2">
+        <Label htmlFor="login-email">邮箱</Label>
+        <Input
+          id="login-email"
+          type="email"
+          placeholder="your@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="login-password">密码</Label>
+        <Input
+          id="login-password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+      </div>
+      <Button type="submit" className="w-full" disabled={isLoading}>
+        {isLoading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            登录中...
+          </>
+        ) : (
+          "登录"
+        )}
+      </Button>
+    </form>
   );
 }
+
+function RegisterForm() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || "注册失败");
+        return;
+      }
+
+      setSuccess("注册成功！正在登录...");
+      // 自动登录
+      setTimeout(async () => {
+        await signIn("credentials", {
+          email,
+          password,
+          redirect: false,
+        });
+      }, 1000);
+    } catch (err) {
+      setError("注册失败，请重试");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {error && (
+        <div className="p-3 text-sm text-destructive bg-destructive/10 rounded-md border border-destructive/20">
+          {error}
+        </div>
+      )}
+      {success && (
+        <div className="p-3 text-sm text-green-600 bg-green-50 dark:bg-green-900/20 rounded-md border border-green-200 dark:border-green-800">
+          {success}
+        </div>
+      )}
+      <div className="space-y-2">
+        <Label htmlFor="register-name">姓名（可选）</Label>
+        <Input
+          id="register-name"
+          type="text"
+          placeholder="张三"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="register-email">邮箱</Label>
+        <Input
+          id="register-email"
+          type="email"
+          placeholder="your@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="register-password">密码</Label>
+        <Input
+          id="register-password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          minLength={6}
+        />
+      </div>
+      <Button type="submit" className="w-full" disabled={isLoading}>
+        {isLoading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            注册中...
+          </>
+        ) : (
+          "注册"
+        )}
+      </Button>
+    </form>
+  );
+}
+
