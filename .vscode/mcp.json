@@ -1,0 +1,21 @@
+{
+	"servers": {
+		"neon": {
+			"command": "npx",
+			"args": [
+				"-y",
+				"@neondatabase/mcp-server-neon",
+				"start",
+				"napi_a9qfbo6ek5dx6sux2u66dpi1zj4lim9542bqrdb0igf4ccj8dc9ath27iflu4dxo"
+			]
+		},
+		"shadcn": {
+			"command": "npx",
+			"args": [
+				"shadcn@latest",
+				"mcp"
+			]
+		}
+	},
+	"inputs": []
+}
