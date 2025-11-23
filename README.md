@@ -32,7 +32,14 @@ npx shadcn@latest init
 npx shadcn@latest add button
 ```
 
-## GitHub APP
+## NextAuth
+
+密钥
+```
+openssl rand -hex 32
+```
+
+###  GitHub APP
 
 > https://next-auth.js.org/providers/github
 
